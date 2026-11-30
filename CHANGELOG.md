@@ -6,6 +6,9 @@ All notable changes to this project are documented here. The format follows
 
 ## [0.1.0] - Unreleased
 
+Published on PyPI as `llm-agent-eval-kit`. The import name (`agent_eval_kit`) and the CLI
+(`agent-eval`) are unchanged.
+
 ### Added
 
 - YAML suites with strict validation, line-numbered errors and `${VAR:-default}` interpolation.

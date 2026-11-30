@@ -3,7 +3,7 @@ requires = ["hatchling==1.33.0"]
 build-backend = "hatchling.build"
 
 [project]
-name = "agent-eval-kit"
+name = "llm-agent-eval-kit"
 dynamic = ["version"]
 description = "Regression-test LLM agents with YAML cases, deterministic assertions and any-model LLM judges. CLI and pytest plugin."
 readme = "README.md"

@@ -50,8 +50,10 @@ uv run agent-eval run examples/support_bot.eval.yaml --judge gemini/gemini-3.5-f
 uv run agent-eval run examples/support_bot.eval.yaml --judge gemini/gemini-3.5-flash-lite  # 0 calls: cached
 ```
 
-Once published, install from PyPI with `pip install "agent-eval-kit[litellm]"`. Leave off
-`[litellm]` if you only need deterministic assertions or the mock judge.
+Once published, install from PyPI with `pip install "llm-agent-eval-kit[litellm]"`. Leave off
+`[litellm]` if you only need deterministic assertions or the mock judge. The PyPI name differs
+from the repo because `agent-eval-kit` is too close to an existing PyPI project. You still
+`import agent_eval_kit` and run `agent-eval`.
 
 ## Write a suite
 

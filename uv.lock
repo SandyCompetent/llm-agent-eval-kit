@@ -10,57 +10,6 @@ resolution-markers = [
 ]
 
 [[package]]
-name = "agent-eval-kit"
-source = { editable = "." }
-dependencies = [
-    { name = "click" },
-    { name = "httpx" },
-    { name = "jinja2" },
-    { name = "jsonschema" },
-    { name = "pydantic" },
-    { name = "pyyaml" },
-    { name = "rich" },
-]
-
-[package.optional-dependencies]
-litellm = [
-    { name = "litellm" },
-]
-
-[package.dev-dependencies]
-dev = [
-    { name = "mypy" },
-    { name = "pytest" },
-    { name = "ruff" },
-    { name = "twine" },
-    { name = "types-jsonschema" },
-    { name = "types-pyyaml" },
-]
-
-[package.metadata]
-requires-dist = [
-    { name = "click", specifier = ">=8.5.1,<9" },
-    { name = "httpx", specifier = ">=0.29.0,<1" },
-    { name = "jinja2", specifier = ">=3.1.6,<4" },
-    { name = "jsonschema", specifier = ">=4.26.0,<5" },
-    { name = "litellm", marker = "extra == 'litellm'", specifier = "==1.111.1" },
-    { name = "pydantic", specifier = ">=2.14.4,<3" },
-    { name = "pyyaml", specifier = ">=6.0.4,<7" },
-    { name = "rich", specifier = ">=15.0.0,<16" },
-]
-provides-extras = ["litellm"]
-
-[package.metadata.requires-dev]
-dev = [
-    { name = "mypy", specifier = "==2.4.1" },
-    { name = "pytest", specifier = "==9.2.0" },
-    { name = "ruff", specifier = "==0.17.6" },
-    { name = "twine", specifier = "==7.0.0" },
-    { name = "types-jsonschema", specifier = "==4.26.0.20261006" },
-    { name = "types-pyyaml", specifier = "==6.0.12.20261122" },
-]
-
-[[package]]
 name = "aiohappyeyeballs"
 version = "2.7.1"
 source = { registry = "https://pypi.org/simple" }
@@ -1723,6 +1672,57 @@ wheels = [
     { url = "https://files.pythonhosted.org/packages/77/9d/9bbd848fbb2fdc3f051ce7409a956f75d17c1f64325a349dc0d2908beb79/litellm-1.111.1-cp310-abi3-musllinux_1_2_aarch64.whl", hash = "sha256:4b86df5beba1fb43d755142de9bcfcadbd3eeee46501d88540a160b925209f8c", size = 47255662, upload-time = "2026-11-29T00:03:35.916Z" },
     { url = "https://files.pythonhosted.org/packages/99/62/47f247f0b725befe9436eec6fc88d511a9009aa101e57e1bce5498a56b22/litellm-1.111.1-cp310-abi3-musllinux_1_2_x86_64.whl", hash = "sha256:3a829eb51efe17029fe6d8caafc7c67c2eb99d00c5841bbb5235b9c5a9af3b11", size = 48536245, upload-time = "2026-11-29T00:03:40.838Z" },
     { url = "https://files.pythonhosted.org/packages/0b/9f/8209c1de29bc3f11ca882aba130c4e25072e599d9ad58789b8a19ac9adc7/litellm-1.111.1-cp310-abi3-win_amd64.whl", hash = "sha256:88dbe6920b0b7f6fefd9074684b61567331c7c4944ec32e88843c7097a4ed2c8", size = 49609141, upload-time = "2026-11-29T00:03:45.172Z" },
+]
+
+[[package]]
+name = "llm-agent-eval-kit"
+source = { editable = "." }
+dependencies = [
+    { name = "click" },
+    { name = "httpx" },
+    { name = "jinja2" },
+    { name = "jsonschema" },
+    { name = "pydantic" },
+    { name = "pyyaml" },
+    { name = "rich" },
+]
+
+[package.optional-dependencies]
+litellm = [
+    { name = "litellm" },
+]
+
+[package.dev-dependencies]
+dev = [
+    { name = "mypy" },
+    { name = "pytest" },
+    { name = "ruff" },
+    { name = "twine" },
+    { name = "types-jsonschema" },
+    { name = "types-pyyaml" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "click", specifier = ">=8.5.1,<9" },
+    { name = "httpx", specifier = ">=0.29.0,<1" },
+    { name = "jinja2", specifier = ">=3.1.6,<4" },
+    { name = "jsonschema", specifier = ">=4.26.0,<5" },
+    { name = "litellm", marker = "extra == 'litellm'", specifier = "==1.111.1" },
+    { name = "pydantic", specifier = ">=2.14.4,<3" },
+    { name = "pyyaml", specifier = ">=6.0.4,<7" },
+    { name = "rich", specifier = ">=15.0.0,<16" },
+]
+provides-extras = ["litellm"]
+
+[package.metadata.requires-dev]
+dev = [
+    { name = "mypy", specifier = "==2.4.1" },
+    { name = "pytest", specifier = "==9.2.0" },
+    { name = "ruff", specifier = "==0.17.6" },
+    { name = "twine", specifier = "==7.0.0" },
+    { name = "types-jsonschema", specifier = "==4.26.0.20261006" },
+    { name = "types-pyyaml", specifier = "==6.0.12.20261122" },
 ]
 
 [[package]]

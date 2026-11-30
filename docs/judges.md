@@ -5,7 +5,7 @@
 [LiteLLM](https://docs.litellm.ai/docs/providers), so install the extra:
 
 ```bash
-pip install "agent-eval-kit[litellm]"
+pip install "llm-agent-eval-kit[litellm]"
 ```
 
 Model names change often, so check your provider's current list. The names below are examples.

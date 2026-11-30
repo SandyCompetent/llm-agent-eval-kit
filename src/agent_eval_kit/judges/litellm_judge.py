@@ -45,7 +45,7 @@ def import_litellm() -> Any:
     except ImportError as exc:
         raise ConfigError(
             "LLM judges need the optional LiteLLM dependency: "
-            "pip install 'agent-eval-kit[litellm]' (or use --judge mock)"
+            "pip install 'llm-agent-eval-kit[litellm]' (or use --judge mock)"
         ) from exc
     litellm.suppress_debug_info = True
     return litellm
