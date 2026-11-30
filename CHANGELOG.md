@@ -6,8 +6,8 @@ All notable changes to this project are documented here. The format follows
 
 ## [0.1.0] - Unreleased
 
-Published on PyPI as `llm-agent-eval-kit`. The import name (`agent_eval_kit`) and the CLI
-(`agent-eval`) are unchanged.
+First release as `llm-agent-eval-kit` (PyPI package and GitHub repo), with the import name
+`llm_agent_eval_kit` and the `llm-agent-eval` command.
 
 ### Added
 

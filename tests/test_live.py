@@ -5,7 +5,7 @@ Run them with::
     GEMINI_API_KEY=... uv run pytest -m live -k gemini
     OLLAMA_API_BASE=http://my-ollama:11434 uv run pytest -m live -k ollama
 
-Override models with AGENT_EVAL_LIVE_GEMINI_MODEL / AGENT_EVAL_LIVE_OLLAMA_MODEL.
+Override models with LLM_AGENT_EVAL_LIVE_GEMINI_MODEL / LLM_AGENT_EVAL_LIVE_OLLAMA_MODEL.
 """
 
 from __future__ import annotations
@@ -16,9 +16,9 @@ from pathlib import Path
 
 import pytest
 
-from agent_eval_kit.judges.base import JudgeRequest
-from agent_eval_kit.runner import run_suite
-from agent_eval_kit.schema import JudgeConfig
+from llm_agent_eval_kit.judges.base import JudgeRequest
+from llm_agent_eval_kit.runner import run_suite
+from llm_agent_eval_kit.schema import JudgeConfig
 
 pytestmark = pytest.mark.live
 
@@ -37,8 +37,8 @@ BAD = JudgeRequest(
 
 
 def _judge_configs() -> list[pytest.param]:  # type: ignore[valid-type]
-    gemini = os.environ.get("AGENT_EVAL_LIVE_GEMINI_MODEL", "gemini/gemini-3.8-flash")
-    ollama = os.environ.get("AGENT_EVAL_LIVE_OLLAMA_MODEL", "ollama_chat/llama3.1")
+    gemini = os.environ.get("LLM_AGENT_EVAL_LIVE_GEMINI_MODEL", "gemini/gemini-3.8-flash")
+    ollama = os.environ.get("LLM_AGENT_EVAL_LIVE_OLLAMA_MODEL", "ollama_chat/llama3.1")
     return [
         pytest.param(
             JudgeConfig(model=gemini),
@@ -58,7 +58,7 @@ def _judge_configs() -> list[pytest.param]:  # type: ignore[valid-type]
 @pytest.mark.parametrize("config", _judge_configs())
 def test_live_judge_separates_good_from_bad(config: JudgeConfig) -> None:
     pytest.importorskip("litellm")
-    from agent_eval_kit.judges.litellm_judge import LiteLLMJudge
+    from llm_agent_eval_kit.judges.litellm_judge import LiteLLMJudge
 
     judge = LiteLLMJudge(config)
     good = asyncio.run(judge.evaluate(GOOD))

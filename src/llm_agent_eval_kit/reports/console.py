@@ -7,7 +7,7 @@ from rich.console import Console
 from rich.table import Table
 from rich.text import Text
 
-from agent_eval_kit.results import BaselineComparison, CaseResult, RunResult
+from llm_agent_eval_kit.results import BaselineComparison, CaseResult, RunResult
 
 _STATUS_STYLE = {"passed": "green", "failed": "red", "error": "yellow"}
 _STATUS_LABEL = {"passed": "PASS", "failed": "FAIL", "error": "ERROR"}
@@ -87,7 +87,7 @@ def render_console(
     console = console or Console()
     if not quiet:
         table = Table(
-            title=Text(f"agent-eval · {result.suite}"),
+            title=Text(f"llm-agent-eval · {result.suite}"),
             box=box.SIMPLE_HEAVY if console.is_terminal else box.ASCII,
             show_lines=False,
             expand=False,

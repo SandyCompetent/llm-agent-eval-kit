@@ -3,14 +3,14 @@ Output docs/demo.gif
 
 Set Shell "bash"
 Set FontSize 16
-Set Width 1440
+Set Width 1600
 Set Height 820
 Set Theme "GitHub Dark"
 Set TypingSpeed 35ms
 Set Padding 20
 
 Hide
-Type "source .venv/bin/activate && unset AGENT_EVAL_JUDGE SUPPORT_BOT_VARIANT && clear"
+Type "source .venv/bin/activate && unset LLM_AGENT_EVAL_JUDGE SUPPORT_BOT_VARIANT && clear"
 Enter
 Sleep 1s
 Show
@@ -20,14 +20,14 @@ Sleep 500ms
 Type "# 1. A known-good agent passes against its baseline"
 Enter
 Sleep 500ms
-Type "agent-eval run examples/support_bot.eval.yaml --baseline examples/baseline.json -q"
+Type "llm-agent-eval run examples/support_bot.eval.yaml --baseline examples/baseline.json -q"
 Enter
 Sleep 3s
 
 Type "# 2. Ship a bad prompt change..."
 Enter
 Sleep 500ms
-Type "SUPPORT_BOT_VARIANT=regressed agent-eval run examples/support_bot.eval.yaml --baseline examples/baseline.json"
+Type "SUPPORT_BOT_VARIANT=regressed llm-agent-eval run examples/support_bot.eval.yaml --baseline examples/baseline.json"
 Enter
 Sleep 6s
 
@@ -38,6 +38,6 @@ Sleep 2s
 Type "# 3. Revert, and CI is green again"
 Enter
 Sleep 500ms
-Type "agent-eval run examples/support_bot.eval.yaml --baseline examples/baseline.json -q"
+Type "llm-agent-eval run examples/support_bot.eval.yaml --baseline examples/baseline.json -q"
 Enter
 Sleep 4s

@@ -11,8 +11,8 @@ import logging
 import os
 from typing import Any
 
-from agent_eval_kit.errors import ConfigError, JudgeError, JudgeParseError
-from agent_eval_kit.judges.base import (
+from llm_agent_eval_kit.errors import ConfigError, JudgeError, JudgeParseError
+from llm_agent_eval_kit.judges.base import (
     PROMPT_VERSION,
     RETRY_PROMPT,
     JudgeRequest,
@@ -21,8 +21,8 @@ from agent_eval_kit.judges.base import (
     normalise,
     parse_verdict,
 )
-from agent_eval_kit.redact import redact
-from agent_eval_kit.schema import JudgeConfig
+from llm_agent_eval_kit.redact import redact
+from llm_agent_eval_kit.schema import JudgeConfig
 
 logger = logging.getLogger(__name__)
 

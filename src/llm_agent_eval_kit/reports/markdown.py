@@ -5,8 +5,8 @@ from __future__ import annotations
 import html
 from pathlib import Path
 
-from agent_eval_kit.reports.console import case_detail, comparison_lines, summary_lines
-from agent_eval_kit.results import RunResult
+from llm_agent_eval_kit.reports.console import case_detail, comparison_lines, summary_lines
+from llm_agent_eval_kit.results import RunResult
 
 _ICON = {"passed": "✅", "failed": "❌", "error": "⚠️"}
 
@@ -18,7 +18,7 @@ def _cell(text: str) -> str:
 
 
 def render_markdown(result: RunResult) -> str:
-    lines = [f"### agent-eval · {_cell(result.suite)}", ""]
+    lines = [f"### llm-agent-eval · {_cell(result.suite)}", ""]
     lines += [f"- {_cell(line)}" for line in summary_lines(result)]
     if result.comparison is not None:
         comparison = comparison_lines(result.comparison)

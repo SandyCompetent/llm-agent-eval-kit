@@ -24,10 +24,10 @@ judge call.
 
 1. Add your judge's key as a repository secret (`GEMINI_API_KEY`, `ANTHROPIC_API_KEY` or
    `OPENAI_API_KEY`).
-2. Add a repository variable `AGENT_EVAL_JUDGE`, for example `gemini/gemini-3.5-flash-lite`.
+2. Add a repository variable `LLM_AGENT_EVAL_JUDGE`, for example `gemini/gemini-3.5-flash-lite`.
    Without it the workflow uses the key-free `mock` judge.
 3. Record a baseline from a known-good run and commit it:
-   `agent-eval run evals/suite.eval.yaml --save-baseline evals/baseline.json`.
+   `llm-agent-eval run evals/suite.eval.yaml --save-baseline evals/baseline.json`.
 4. Push to `main` once, so the live job fills the judge cache that later PRs replay.
 
 The job summary shows a Markdown table (`--md "$GITHUB_STEP_SUMMARY"`), and the HTML report is
@@ -35,7 +35,7 @@ uploaded as an artifact.
 
 ## Where the cache lives: actions/cache vs committing it
 
-The example stores `.agent-eval-cache/` with `actions/cache`.
+The example stores `.llm-agent-eval-cache/` with `actions/cache`.
 
 - **actions/cache (default).**
   - Pros: no repository bloat. Fork PRs can restore caches created on the base branch.
@@ -46,7 +46,7 @@ The example stores `.agent-eval-cache/` with `actions/cache`.
   - Cons: the SQLite file is binary, so diffs are not reviewable, and it grows over time. It
     also contains agent inputs and outputs, so only commit it if they are safe to publish.
 
-Run `agent-eval cache stats` to see what the cache holds, and `agent-eval cache clear` to
+Run `llm-agent-eval cache stats` to see what the cache holds, and `llm-agent-eval cache clear` to
 start over.
 
 ## Security notes

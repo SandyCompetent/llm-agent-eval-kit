@@ -12,8 +12,8 @@ from __future__ import annotations
 import re
 from typing import Any
 
-from agent_eval_kit.errors import ConfigError
-from agent_eval_kit.judges.base import JudgeRequest, JudgeVerdict, normalise
+from llm_agent_eval_kit.errors import ConfigError
+from llm_agent_eval_kit.judges.base import JudgeRequest, JudgeVerdict, normalise
 
 _WORD = re.compile(r"[a-z0-9]+")
 # fmt: off

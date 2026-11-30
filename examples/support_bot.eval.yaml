@@ -1,8 +1,8 @@
 # Example suite for the bundled rule-based support bot.
 #
-#   agent-eval run examples/support_bot.eval.yaml               # mock judge, no keys
-#   AGENT_EVAL_JUDGE=gemini/gemini-3.5-flash-lite \
-#     agent-eval run examples/support_bot.eval.yaml             # real judge
+#   llm-agent-eval run examples/support_bot.eval.yaml               # mock judge, no keys
+#   LLM_AGENT_EVAL_JUDGE=gemini/gemini-3.5-flash-lite \
+#     llm-agent-eval run examples/support_bot.eval.yaml             # real judge
 #   pytest examples/                                             # same cases as pytest items
 suite: support-bot
 description: Customer-support answers for returns, delivery, passwords and orders.
@@ -15,8 +15,8 @@ target:
 judge:
   # "mock" is a keyword-overlap stand-in for demos and CI without API keys.
   # Use any LiteLLM model string for real grading.
-  model: ${AGENT_EVAL_JUDGE:-mock}
-  api_base: ${AGENT_EVAL_JUDGE_API_BASE:-}
+  model: ${LLM_AGENT_EVAL_JUDGE:-mock}
+  api_base: ${LLM_AGENT_EVAL_JUDGE_API_BASE:-}
   temperature: 0
 
 concurrency: 4

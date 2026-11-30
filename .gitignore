@@ -18,8 +18,8 @@ htmlcov/
 .env.*
 !.env.example
 
-# agent-eval-kit run artefacts
-.agent-eval-cache/
+# llm-agent-eval-kit run artefacts
+.llm-agent-eval-cache/
 results.json
 report.html
 junit.xml

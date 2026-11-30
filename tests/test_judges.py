@@ -6,11 +6,11 @@ from typing import Any
 
 import pytest
 
-from agent_eval_kit.errors import ConfigError, JudgeError, JudgeParseError
-from agent_eval_kit.judges import MockJudge, create_judge
-from agent_eval_kit.judges.base import JudgeRequest, build_messages, normalise, parse_verdict
-from agent_eval_kit.judges.litellm_judge import LiteLLMJudge
-from agent_eval_kit.schema import JudgeConfig
+from llm_agent_eval_kit.errors import ConfigError, JudgeError, JudgeParseError
+from llm_agent_eval_kit.judges import MockJudge, create_judge
+from llm_agent_eval_kit.judges.base import JudgeRequest, build_messages, normalise, parse_verdict
+from llm_agent_eval_kit.judges.litellm_judge import LiteLLMJudge
+from llm_agent_eval_kit.schema import JudgeConfig
 
 REQUEST = JudgeRequest(
     rubric="Mentions the 30-day policy",

@@ -9,8 +9,8 @@ from typing import Any
 
 from pydantic import BaseModel, Field
 
-from agent_eval_kit import __version__
-from agent_eval_kit.results import BaselineComparison, CaseDelta, RunResult
+from llm_agent_eval_kit import __version__
+from llm_agent_eval_kit.results import BaselineComparison, CaseDelta, RunResult
 
 BASELINE_SCHEMA_VERSION = 1
 _EPSILON = 1e-9

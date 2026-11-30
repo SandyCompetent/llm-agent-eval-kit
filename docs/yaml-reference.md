@@ -1,7 +1,7 @@
 # YAML reference
 
 A suite is one YAML file. Every mapping rejects unknown keys, so typos fail at load time.
-Check files without running them with `agent-eval validate FILE...`.
+Check files without running them with `llm-agent-eval validate FILE...`.
 
 ## Top level
 
@@ -22,7 +22,7 @@ a load error, and an empty value falls back to the default. Write `$${` for a li
 
 ```yaml
 judge:
-  model: ${AGENT_EVAL_JUDGE:-mock}
+  model: ${LLM_AGENT_EVAL_JUDGE:-mock}
   api_base: ${OLLAMA_API_BASE:-}
 ```
 

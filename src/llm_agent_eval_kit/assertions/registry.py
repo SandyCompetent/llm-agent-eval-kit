@@ -3,8 +3,8 @@
 Register a custom assertion::
 
     from typing import Literal
-    from agent_eval_kit import register_assertion
-    from agent_eval_kit.schema import AssertionConfig
+    from llm_agent_eval_kit import register_assertion
+    from llm_agent_eval_kit.schema import AssertionConfig
 
     class MentionsBrand(AssertionConfig):
         type: Literal["mentions_brand"]
@@ -15,7 +15,7 @@ Register a custom assertion::
         return config.brand in ctx.output, f"looked for {config.brand!r}"
 
 Then list the module under ``plugins:`` in the suite, or expose it through the
-``agent_eval_kit.assertions`` entry point group.
+``llm_agent_eval_kit.assertions`` entry point group.
 """
 
 from __future__ import annotations
@@ -25,10 +25,10 @@ from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field
 from typing import Any, TypeVar, Union
 
-from agent_eval_kit.results import AssertionOutcome
-from agent_eval_kit.schema import AssertionConfig, Case
+from llm_agent_eval_kit.results import AssertionOutcome
+from llm_agent_eval_kit.schema import AssertionConfig, Case
 
-ENTRY_POINT_GROUP = "agent_eval_kit.assertions"
+ENTRY_POINT_GROUP = "llm_agent_eval_kit.assertions"
 
 CheckResult = Union[AssertionOutcome, bool, tuple[bool, str]]  # noqa: UP007
 CheckFn = Callable[[Any, "AssertionContext"], CheckResult]
@@ -74,7 +74,7 @@ class AssertionRegistry:
         replace: bool = False,
     ) -> None:
         if not issubclass(config_model, AssertionConfig):
-            raise TypeError("config_model must subclass agent_eval_kit.schema.AssertionConfig")
+            raise TypeError("config_model must subclass llm_agent_eval_kit.schema.AssertionConfig")
         if check is None and not uses_judge:
             raise ValueError(f"assertion {name!r} needs a check function")
         if name in self._specs and not replace:

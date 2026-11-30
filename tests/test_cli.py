@@ -7,7 +7,7 @@ from pathlib import Path
 import pytest
 from click.testing import CliRunner
 
-from agent_eval_kit.cli import main
+from llm_agent_eval_kit.cli import main
 
 EXAMPLES = Path(__file__).resolve().parent.parent / "examples"
 
@@ -17,7 +17,7 @@ def workdir(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     """A copy of the examples folder as the working directory."""
     shutil.copytree(EXAMPLES, tmp_path / "examples")
     monkeypatch.chdir(tmp_path)
-    monkeypatch.delenv("AGENT_EVAL_JUDGE", raising=False)
+    monkeypatch.delenv("LLM_AGENT_EVAL_JUDGE", raising=False)
     monkeypatch.delenv("SUPPORT_BOT_VARIANT", raising=False)
     return tmp_path
 
@@ -33,7 +33,7 @@ def invoke(*args: str) -> tuple[int, str]:
 def test_version() -> None:
     code, out = invoke("--version")
     assert code == 0
-    assert "agent-eval, version 0.1.0" in out
+    assert "llm-agent-eval, version 0.1.0" in out
 
 
 def test_validate_ok_and_error(workdir: Path) -> None:
@@ -151,12 +151,12 @@ def test_report_rejects_non_results_file(workdir: Path) -> None:
     (workdir / "junk.json").write_text('{"hello": 1}')
     code, out = invoke("report", "junk.json")
     assert code == 1
-    assert "not a valid agent-eval results file" in out
+    assert "not a valid llm-agent-eval results file" in out
 
 
 def test_cache_commands(workdir: Path) -> None:
-    from agent_eval_kit.cache import JudgeCache
-    from agent_eval_kit.judges.base import JudgeVerdict
+    from llm_agent_eval_kit.cache import JudgeCache
+    from llm_agent_eval_kit.judges.base import JudgeVerdict
 
     path = workdir / "c.sqlite3"
     code, out = invoke("cache", "stats", "--cache-path", str(path))

@@ -25,9 +25,9 @@ agg demo.cast docs/demo.gif
 Commands to run:
 
 ```bash
-agent-eval run examples/support_bot.eval.yaml --baseline examples/baseline.json
-SUPPORT_BOT_VARIANT=regressed agent-eval run examples/support_bot.eval.yaml --baseline examples/baseline.json
-agent-eval run examples/support_bot.eval.yaml --baseline examples/baseline.json -q
+llm-agent-eval run examples/support_bot.eval.yaml --baseline examples/baseline.json
+SUPPORT_BOT_VARIANT=regressed llm-agent-eval run examples/support_bot.eval.yaml --baseline examples/baseline.json
+llm-agent-eval run examples/support_bot.eval.yaml --baseline examples/baseline.json -q
 ```
 
 ## After recording

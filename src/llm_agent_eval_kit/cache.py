@@ -15,9 +15,9 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
-from agent_eval_kit.judges.base import JudgeRequest, JudgeVerdict
+from llm_agent_eval_kit.judges.base import JudgeRequest, JudgeVerdict
 
-DEFAULT_CACHE_PATH = Path(".agent-eval-cache") / "judge.sqlite3"
+DEFAULT_CACHE_PATH = Path(".llm-agent-eval-cache") / "judge.sqlite3"
 CACHE_SCHEMA_VERSION = 1
 
 

@@ -3,9 +3,9 @@ from __future__ import annotations
 from datetime import datetime, timezone
 from pathlib import Path
 
-from agent_eval_kit.baseline import Baseline, compare
-from agent_eval_kit.results import CaseResult, JudgeSummary, RunResult, RunSummary
-from agent_eval_kit.runner import ExitCode, compute_exit_code
+from llm_agent_eval_kit.baseline import Baseline, compare
+from llm_agent_eval_kit.results import CaseResult, JudgeSummary, RunResult, RunSummary
+from llm_agent_eval_kit.runner import ExitCode, compute_exit_code
 
 
 def make_result(

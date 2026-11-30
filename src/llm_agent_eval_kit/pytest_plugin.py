@@ -4,9 +4,9 @@ Registered through the ``pytest11`` entry point, so installing the package is en
 
     pytest evals/                         # run every case as a test
     pytest evals/ -k refund               # select by case id or tag
-    pytest evals/ --agent-eval-judge mock # override the judge
+    pytest evals/ --llm-agent-eval-judge mock # override the judge
 
-Disable it with ``-p no:agent_eval_kit``. Heavy imports happen lazily so the
+Disable it with ``-p no:llm_agent_eval_kit``. Heavy imports happen lazily so the
 plugin costs almost nothing in projects that have no eval files.
 """
 
@@ -20,32 +20,34 @@ from typing import TYPE_CHECKING, Any
 import pytest
 
 if TYPE_CHECKING:
-    from agent_eval_kit.loader import LoadedSuite
-    from agent_eval_kit.results import CaseResult, RunResult
-    from agent_eval_kit.runner import RunOptions, SuiteRunner
-    from agent_eval_kit.schema import Case
+    from llm_agent_eval_kit.loader import LoadedSuite
+    from llm_agent_eval_kit.results import CaseResult, RunResult
+    from llm_agent_eval_kit.runner import RunOptions, SuiteRunner
+    from llm_agent_eval_kit.schema import Case
 
 _RUNNERS_KEY = pytest.StashKey[list["_FileRunner"]]()
 _EVAL_SUFFIXES = (".eval.yaml", ".eval.yml")
 
 
 def pytest_addoption(parser: pytest.Parser) -> None:
-    group = parser.getgroup("agent-eval", "agent-eval-kit YAML suites")
-    group.addoption("--agent-eval-judge", metavar="MODEL", help="Override the judge model.")
-    group.addoption("--agent-eval-judge-api-base", metavar="URL", help="Judge endpoint URL.")
+    group = parser.getgroup("llm-agent-eval", "llm-agent-eval-kit YAML suites")
+    group.addoption("--llm-agent-eval-judge", metavar="MODEL", help="Override the judge model.")
+    group.addoption("--llm-agent-eval-judge-api-base", metavar="URL", help="Judge endpoint URL.")
     group.addoption(
-        "--agent-eval-cache",
+        "--llm-agent-eval-cache",
         choices=["read-write", "replay-only", "off"],
         default="read-write",
         help="Judge response cache mode (default: read-write).",
     )
-    group.addoption("--agent-eval-cache-path", metavar="PATH", help="Judge cache file.")
-    group.addoption("--agent-eval-max-judge-calls", type=int, metavar="N")
-    group.addoption("--agent-eval-max-cost-usd", type=float, metavar="USD")
+    group.addoption("--llm-agent-eval-cache-path", metavar="PATH", help="Judge cache file.")
+    group.addoption("--llm-agent-eval-max-judge-calls", type=int, metavar="N")
+    group.addoption("--llm-agent-eval-max-cost-usd", type=float, metavar="USD")
 
 
 def pytest_configure(config: pytest.Config) -> None:
-    config.addinivalue_line("markers", "agent_eval: a case collected from an agent-eval YAML suite")
+    config.addinivalue_line(
+        "markers", "llm_agent_eval: a case collected from an llm-agent-eval YAML suite"
+    )
     config.stash[_RUNNERS_KEY] = []
 
 
@@ -68,17 +70,17 @@ def pytest_collect_file(parent: pytest.Collector, file_path: Path) -> pytest.Col
 
 
 def options_from_config(config: pytest.Config) -> RunOptions:
-    from agent_eval_kit.cache import DEFAULT_CACHE_PATH, CacheMode
-    from agent_eval_kit.runner import RunOptions
+    from llm_agent_eval_kit.cache import DEFAULT_CACHE_PATH, CacheMode
+    from llm_agent_eval_kit.runner import RunOptions
 
-    cache_path = config.getoption("--agent-eval-cache-path")
+    cache_path = config.getoption("--llm-agent-eval-cache-path")
     return RunOptions(
-        judge_model=config.getoption("--agent-eval-judge"),
-        judge_api_base=config.getoption("--agent-eval-judge-api-base"),
-        cache_mode=CacheMode(config.getoption("--agent-eval-cache")),
+        judge_model=config.getoption("--llm-agent-eval-judge"),
+        judge_api_base=config.getoption("--llm-agent-eval-judge-api-base"),
+        cache_mode=CacheMode(config.getoption("--llm-agent-eval-cache")),
         cache_path=Path(cache_path) if cache_path else Path(config.rootpath) / DEFAULT_CACHE_PATH,
-        max_judge_calls=config.getoption("--agent-eval-max-judge-calls"),
-        max_cost_usd=config.getoption("--agent-eval-max-cost-usd"),
+        max_judge_calls=config.getoption("--llm-agent-eval-max-judge-calls"),
+        max_cost_usd=config.getoption("--llm-agent-eval-max-cost-usd"),
     )
 
 
@@ -86,7 +88,7 @@ class _FileRunner:
     """One SuiteRunner and one event loop per YAML file, shared by its items."""
 
     def __init__(self, loaded: LoadedSuite, options: RunOptions) -> None:
-        from agent_eval_kit.runner import SuiteRunner
+        from llm_agent_eval_kit.runner import SuiteRunner
 
         self.loop = asyncio.new_event_loop()
         self.runner: SuiteRunner = SuiteRunner(loaded, options)
@@ -111,13 +113,13 @@ class EvalCaseFailure(Exception):
 
 class EvalFile(pytest.File):
     def collect(self) -> Iterator[pytest.Item]:
-        from agent_eval_kit.loader import load_suite
+        from llm_agent_eval_kit.loader import load_suite
 
         self.loaded = load_suite(self.path)
         self._runner: _FileRunner | None = None
         for case in self.loaded.suite.cases:
             item = EvalItem.from_parent(self, name=case.id, case=case)
-            item.add_marker(pytest.mark.agent_eval)
+            item.add_marker(pytest.mark.llm_agent_eval)
             item.extra_keyword_matches.update(case.tags)
             yield item
 
@@ -128,9 +130,9 @@ class EvalFile(pytest.File):
         return self._runner
 
     def repr_failure(self, excinfo: pytest.ExceptionInfo[BaseException]) -> Any:  # type: ignore[override]
-        from agent_eval_kit.errors import AgentEvalError
+        from llm_agent_eval_kit.errors import LlmAgentEvalError
 
-        if isinstance(excinfo.value, AgentEvalError):
+        if isinstance(excinfo.value, LlmAgentEvalError):
             return str(excinfo.value)
         return super().repr_failure(excinfo)
 
@@ -144,17 +146,17 @@ class EvalItem(pytest.Item):
         parent = self.parent
         assert isinstance(parent, EvalFile)
         result = parent.runner().run_case(self.case)
-        self.user_properties.append(("agent_eval_score", result.score))
+        self.user_properties.append(("llm_agent_eval_score", result.score))
         if result.status != "passed":
             raise EvalCaseFailure(result)
 
     def repr_failure(self, excinfo: pytest.ExceptionInfo[BaseException]) -> Any:  # type: ignore[override]
-        from agent_eval_kit.errors import AgentEvalError
+        from llm_agent_eval_kit.errors import LlmAgentEvalError
 
         if isinstance(excinfo.value, EvalCaseFailure):
             return format_case_failure(excinfo.value.result)
-        if isinstance(excinfo.value, AgentEvalError):
-            return f"agent-eval: {excinfo.value}"
+        if isinstance(excinfo.value, LlmAgentEvalError):
+            return f"llm-agent-eval: {excinfo.value}"
         return super().repr_failure(excinfo)
 
     def reportinfo(self) -> tuple[Path, int | None, str]:
@@ -177,14 +179,14 @@ def format_case_failure(result: CaseResult) -> str:
 
 
 @pytest.fixture
-def agent_eval(request: pytest.FixtureRequest) -> Callable[..., RunResult]:
-    """Run a suite from a Python test: ``result = agent_eval("evals/x.eval.yaml")``.
+def llm_agent_eval(request: pytest.FixtureRequest) -> Callable[..., RunResult]:
+    """Run a suite from a Python test: ``result = llm_agent_eval("evals/x.eval.yaml")``.
 
-    Keyword arguments are :class:`agent_eval_kit.RunOptions` fields or
-    ``baseline=`` / ``max_regression=``; command line ``--agent-eval-*`` options
+    Keyword arguments are :class:`llm_agent_eval_kit.RunOptions` fields or
+    ``baseline=`` / ``max_regression=``; command line ``--llm-agent-eval-*`` options
     provide the defaults.
     """
-    from agent_eval_kit.runner import run_suite
+    from llm_agent_eval_kit.runner import run_suite
 
     defaults = options_from_config(request.config)
 

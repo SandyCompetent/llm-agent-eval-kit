@@ -7,10 +7,10 @@ from typing import Any
 import httpx
 import pytest
 
-from agent_eval_kit.errors import ConfigError
-from agent_eval_kit.schema import CallableTargetConfig, HttpTargetConfig
-from agent_eval_kit.targets.callable import CallableTarget, resolve_ref
-from agent_eval_kit.targets.http import HttpTarget, extract_path, render_body, safe_url
+from llm_agent_eval_kit.errors import ConfigError
+from llm_agent_eval_kit.schema import CallableTargetConfig, HttpTargetConfig
+from llm_agent_eval_kit.targets.callable import CallableTarget, resolve_ref
+from llm_agent_eval_kit.targets.http import HttpTarget, extract_path, render_body, safe_url
 
 
 def callable_target(ref: str) -> CallableTarget:

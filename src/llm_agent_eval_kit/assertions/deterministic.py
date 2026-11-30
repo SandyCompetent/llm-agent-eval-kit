@@ -7,9 +7,9 @@ import re
 
 import jsonschema
 
-from agent_eval_kit.assertions.registry import AssertionContext, default_registry
-from agent_eval_kit.results import AssertionOutcome
-from agent_eval_kit.schema import (
+from llm_agent_eval_kit.assertions.registry import AssertionContext, default_registry
+from llm_agent_eval_kit.results import AssertionOutcome
+from llm_agent_eval_kit.schema import (
     AssertionConfig,
     ContainsAssertion,
     EqualsAssertion,

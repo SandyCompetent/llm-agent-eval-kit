@@ -12,7 +12,7 @@ import re
 from dataclasses import asdict, dataclass
 from typing import Any, Protocol, runtime_checkable
 
-from agent_eval_kit.errors import JudgeParseError
+from llm_agent_eval_kit.errors import JudgeParseError
 
 PROMPT_VERSION = "rubric-v1"
 SCALE_MIN = 1

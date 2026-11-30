@@ -4,9 +4,9 @@ from pathlib import Path
 
 import pytest
 
-from agent_eval_kit.budget import BudgetGuard
-from agent_eval_kit.cache import CacheMode, JudgeCache, cache_key
-from agent_eval_kit.judges.base import JudgeRequest, JudgeVerdict
+from llm_agent_eval_kit.budget import BudgetGuard
+from llm_agent_eval_kit.cache import CacheMode, JudgeCache, cache_key
+from llm_agent_eval_kit.judges.base import JudgeRequest, JudgeVerdict
 
 IDENTITY = {"model": "openai/x", "prompt_version": "rubric-v1", "temperature": 0.0}
 REQUEST = JudgeRequest(rubric="r", input="i", output="o", expected=None)

@@ -6,8 +6,8 @@ A custom assertion has two parts: a config model and a check function.
 # my_checks.py
 from typing import Literal
 
-from agent_eval_kit import AssertionContext, register_assertion
-from agent_eval_kit.schema import AssertionConfig
+from llm_agent_eval_kit import AssertionContext, register_assertion
+from llm_agent_eval_kit.schema import AssertionConfig
 
 
 class MaxWords(AssertionConfig):
@@ -47,10 +47,10 @@ cases:
 ```
 
 **Per package.** Expose a module or a `register(registry)` function through the
-`agent_eval_kit.assertions` entry point group:
+`llm_agent_eval_kit.assertions` entry point group:
 
 ```toml
-[project.entry-points."agent_eval_kit.assertions"]
+[project.entry-points."llm_agent_eval_kit.assertions"]
 my_checks = "my_package.checks"
 ```
 

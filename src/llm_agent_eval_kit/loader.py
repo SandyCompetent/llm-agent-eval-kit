@@ -1,4 +1,4 @@
-"""Load YAML suites into :class:`~agent_eval_kit.schema.Suite` with precise error messages.
+"""Load YAML suites into :class:`~llm_agent_eval_kit.schema.Suite` with precise error messages.
 
 Errors carry the file, line and case id, for example::
 
@@ -23,9 +23,9 @@ from typing import Any
 import yaml
 from pydantic import ValidationError
 
-from agent_eval_kit.assertions import UnknownAssertionTypeError, default_registry
-from agent_eval_kit.errors import AgentEvalError
-from agent_eval_kit.schema import Suite
+from llm_agent_eval_kit.assertions import UnknownAssertionTypeError, default_registry
+from llm_agent_eval_kit.errors import LlmAgentEvalError
+from llm_agent_eval_kit.schema import Suite
 
 Loc = tuple[int | str, ...]
 
@@ -49,7 +49,7 @@ class LoadIssue:
         return f"{prefix}{self.location}{case}: {self.message}"
 
 
-class SuiteLoadError(AgentEvalError):
+class SuiteLoadError(LlmAgentEvalError):
     def __init__(self, issues: Sequence[LoadIssue]):
         self.issues = list(issues)
         super().__init__("\n".join(issue.format() for issue in self.issues))

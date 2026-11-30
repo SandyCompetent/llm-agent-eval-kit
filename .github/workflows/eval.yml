@@ -8,7 +8,7 @@
 #
 # Configure in Settings -> Secrets and variables -> Actions:
 #   secret   GEMINI_API_KEY (or ANTHROPIC_API_KEY / OPENAI_API_KEY for your judge)
-#   variable AGENT_EVAL_JUDGE, e.g. gemini/gemini-3.5-flash-lite. Unset = "mock" judge.
+#   variable LLM_AGENT_EVAL_JUDGE, e.g. gemini/gemini-3.5-flash-lite. Unset = "mock" judge.
 #
 # Never switch this workflow to pull_request_target: it would run untrusted PR code
 # with access to your secrets.
@@ -27,8 +27,8 @@ permissions:
 env:
   SUITE: examples/support_bot.eval.yaml
   BASELINE: examples/baseline.json
-  AGENT_EVAL_JUDGE: ${{ vars.AGENT_EVAL_JUDGE || 'mock' }}
-  CACHE_PATH: .agent-eval-cache/judge.sqlite3
+  LLM_AGENT_EVAL_JUDGE: ${{ vars.LLM_AGENT_EVAL_JUDGE || 'mock' }}
+  CACHE_PATH: .llm-agent-eval-cache/judge.sqlite3
 
 jobs:
   replay:
@@ -44,12 +44,12 @@ jobs:
       - name: Restore judge cache from main
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
-          path: .agent-eval-cache
-          key: agent-eval-judge-${{ github.sha }}
-          restore-keys: agent-eval-judge-
+          path: .llm-agent-eval-cache
+          key: llm-agent-eval-judge-${{ github.sha }}
+          restore-keys: llm-agent-eval-judge-
       - name: Run evals (replay-only)
         run: >
-          uv run agent-eval run "$SUITE"
+          uv run llm-agent-eval run "$SUITE"
           --cache replay-only --cache-path "$CACHE_PATH"
           --baseline "$BASELINE"
           --html report.html --junit junit.xml --md "$GITHUB_STEP_SUMMARY"
@@ -86,12 +86,12 @@ jobs:
       - name: Restore judge cache
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
-          path: .agent-eval-cache
-          key: agent-eval-judge-${{ github.sha }}
-          restore-keys: agent-eval-judge-
+          path: .llm-agent-eval-cache
+          key: llm-agent-eval-judge-${{ github.sha }}
+          restore-keys: llm-agent-eval-judge-
       - name: Run evals (live judge, budget-capped)
         run: >
-          uv run agent-eval run "$SUITE"
+          uv run llm-agent-eval run "$SUITE"
           --cache read-write --cache-path "$CACHE_PATH"
           --max-judge-calls 50 --max-cost-usd 0.50
           --baseline "$BASELINE"
@@ -100,8 +100,8 @@ jobs:
         if: always() && github.ref == 'refs/heads/main'
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
-          path: .agent-eval-cache
-          key: agent-eval-judge-${{ github.sha }}
+          path: .llm-agent-eval-cache
+          key: llm-agent-eval-judge-${{ github.sha }}
       - name: Upload report
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

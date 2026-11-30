@@ -4,18 +4,18 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from agent_eval_kit.schema import CallableTargetConfig, HttpTargetConfig
-from agent_eval_kit.targets.base import Target, TargetResult, to_text
+from llm_agent_eval_kit.schema import CallableTargetConfig, HttpTargetConfig
+from llm_agent_eval_kit.targets.base import Target, TargetResult, to_text
 
 
 def create_target(
     config: CallableTargetConfig | HttpTargetConfig, *, base_dir: Path | None = None
 ) -> Target:
     if isinstance(config, CallableTargetConfig):
-        from agent_eval_kit.targets.callable import CallableTarget
+        from llm_agent_eval_kit.targets.callable import CallableTarget
 
         return CallableTarget(config, base_dir=base_dir)
-    from agent_eval_kit.targets.http import HttpTarget
+    from llm_agent_eval_kit.targets.http import HttpTarget
 
     return HttpTarget(config)
 

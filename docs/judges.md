@@ -1,7 +1,7 @@
 # Judges
 
 `llm_rubric` assertions are graded by a judge. Choose it in the suite (`judge.model`), with
-`--judge` on the CLI, or with `--agent-eval-judge` in pytest. Real models go through
+`--judge` on the CLI, or with `--llm-agent-eval-judge` in pytest. Real models go through
 [LiteLLM](https://docs.litellm.ai/docs/providers), so install the extra:
 
 ```bash
@@ -22,7 +22,7 @@ Model names change often, so check your provider's current list. The names below
 
 Use the `gemini/` prefix with an [AI Studio](https://aistudio.google.com/) API key. A model with
 no prefix (`gemini-…`) or a `vertex_ai/` prefix routes to **Vertex AI**, which needs GCP
-credentials and a project. agent-eval-kit warns when it sees an unprefixed Gemini model.
+credentials and a project. llm-agent-eval-kit warns when it sees an unprefixed Gemini model.
 
 Some newer Gemini models do not accept `temperature`. The judge checks with LiteLLM and drops
 any parameter the model does not accept, with a warning in the run output. Free-tier keys have

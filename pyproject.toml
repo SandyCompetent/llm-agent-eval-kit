@@ -46,15 +46,15 @@ dependencies = [
 litellm = ["litellm==1.111.1"]
 
 [project.urls]
-Homepage = "https://github.com/SandyCompetent/agent-eval-kit"
-Issues = "https://github.com/SandyCompetent/agent-eval-kit/issues"
-Changelog = "https://github.com/SandyCompetent/agent-eval-kit/blob/main/CHANGELOG.md"
+Homepage = "https://github.com/SandyCompetent/llm-agent-eval-kit"
+Issues = "https://github.com/SandyCompetent/llm-agent-eval-kit/issues"
+Changelog = "https://github.com/SandyCompetent/llm-agent-eval-kit/blob/main/CHANGELOG.md"
 
 [project.scripts]
-agent-eval = "agent_eval_kit.cli:main"
+llm-agent-eval = "llm_agent_eval_kit.cli:main"
 
 [project.entry-points.pytest11]
-agent_eval_kit = "agent_eval_kit.pytest_plugin"
+llm_agent_eval_kit = "llm_agent_eval_kit.pytest_plugin"
 
 [dependency-groups]
 dev = [
@@ -67,10 +67,10 @@ dev = [
 ]
 
 [tool.hatch.version]
-path = "src/agent_eval_kit/__init__.py"
+path = "src/llm_agent_eval_kit/__init__.py"
 
 [tool.hatch.build.targets.wheel]
-packages = ["src/agent_eval_kit"]
+packages = ["src/llm_agent_eval_kit"]
 
 [tool.hatch.build.targets.sdist]
 include = ["src", "tests", "examples", "docs", "README.md", "CHANGELOG.md", "LICENSE"]
@@ -95,7 +95,7 @@ select = ["E", "F", "W", "I", "UP", "B", "SIM", "C4", "PT"]
 
 [tool.ruff.lint.per-file-ignores]
 # Names imported under TYPE_CHECKING are re-exported lazily through __getattr__.
-"src/agent_eval_kit/__init__.py" = ["F401"]
+"src/llm_agent_eval_kit/__init__.py" = ["F401"]
 
 [tool.mypy]
 python_version = "3.10"

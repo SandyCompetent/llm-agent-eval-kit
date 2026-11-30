@@ -1,7 +1,7 @@
 """Serve the example support bot over HTTP (stdlib only) to try the HTTP target.
 
     python examples/http_server.py            # listens on http://127.0.0.1:8765/chat
-    agent-eval run examples/http_agent.yaml
+    llm-agent-eval run examples/http_agent.yaml
 
 Local demo only: no authentication, binds to 127.0.0.1.
 """

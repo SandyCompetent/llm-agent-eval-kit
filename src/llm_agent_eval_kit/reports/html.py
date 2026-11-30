@@ -7,15 +7,15 @@ from pathlib import Path
 
 from jinja2 import Environment, StrictUndefined
 
-from agent_eval_kit.results import RunResult
+from llm_agent_eval_kit.results import RunResult
 
 _env = Environment(autoescape=True, undefined=StrictUndefined, trim_blocks=True, lstrip_blocks=True)
 
 
 def render_html(result: RunResult) -> str:
-    source = (resources.files("agent_eval_kit.reports") / "templates" / "report.html.j2").read_text(
-        encoding="utf-8"
-    )
+    source = (
+        resources.files("llm_agent_eval_kit.reports") / "templates" / "report.html.j2"
+    ).read_text(encoding="utf-8")
     template = _env.from_string(source)
     return template.render(result=result, s=result.summary, c=result.comparison)
 

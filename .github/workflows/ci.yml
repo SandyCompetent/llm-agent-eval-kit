@@ -72,14 +72,14 @@ jobs:
           echo "/tmp/quickstart/bin" >> "$GITHUB_PATH"
       - name: Quickstart passes against the baseline
         run: |
-          agent-eval validate examples/support_bot.eval.yaml
-          agent-eval run examples/support_bot.eval.yaml --baseline examples/baseline.json --html report.html
+          llm-agent-eval validate examples/support_bot.eval.yaml
+          llm-agent-eval run examples/support_bot.eval.yaml --baseline examples/baseline.json --html report.html
       - name: A regressed agent fails the run
         env:
           SUPPORT_BOT_VARIANT: regressed
         run: |
           set +e
-          agent-eval run examples/support_bot.eval.yaml --baseline examples/baseline.json -q
+          llm-agent-eval run examples/support_bot.eval.yaml --baseline examples/baseline.json -q
           code=$?
           set -e
           if [ "$code" -ne 1 ]; then

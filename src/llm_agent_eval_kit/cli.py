@@ -1,4 +1,4 @@
-"""``agent-eval`` command line interface.
+"""``llm-agent-eval`` command line interface.
 
 Exit codes: 0 all good, 1 failing cases or a regression, 2 configuration or
 infrastructure problem (bad suite, judge error, cache miss, budget exhausted).
@@ -16,9 +16,9 @@ from typing import Any, TypeVar, cast
 import click
 from rich.console import Console
 
-from agent_eval_kit import __version__
-from agent_eval_kit.cache import DEFAULT_CACHE_PATH, CacheMode, JudgeCache
-from agent_eval_kit.errors import AgentEvalError
+from llm_agent_eval_kit import __version__
+from llm_agent_eval_kit.cache import DEFAULT_CACHE_PATH, CacheMode, JudgeCache
+from llm_agent_eval_kit.errors import LlmAgentEvalError
 
 F = TypeVar("F", bound=Callable[..., Any])
 
@@ -30,7 +30,7 @@ def _handle_errors(fn: F) -> F:
     def wrapper(*args: Any, **kwargs: Any) -> Any:
         try:
             return fn(*args, **kwargs)
-        except AgentEvalError as exc:
+        except LlmAgentEvalError as exc:
             click.echo(f"error: {exc}", err=True)
             sys.exit(2)
         except KeyboardInterrupt:
@@ -41,7 +41,7 @@ def _handle_errors(fn: F) -> F:
 
 
 @click.group(context_settings={"help_option_names": ["-h", "--help"]})
-@click.version_option(__version__, prog_name="agent-eval")
+@click.version_option(__version__, prog_name="llm-agent-eval")
 def main() -> None:
     """Regression-test LLM agents with YAML suites and any-model judges."""
 
@@ -54,7 +54,7 @@ def main() -> None:
 @_handle_errors
 def validate(suites: tuple[Path, ...]) -> None:
     """Check suite files without running anything."""
-    from agent_eval_kit.loader import SuiteLoadError, load_suite
+    from llm_agent_eval_kit.loader import SuiteLoadError, load_suite
 
     failed = False
     for path in suites:
@@ -196,10 +196,10 @@ def run(
     quiet: bool,
 ) -> None:
     """Run SUITE against the agent and grade every case."""
-    from agent_eval_kit.baseline import Baseline
-    from agent_eval_kit.loader import load_suite
-    from agent_eval_kit.reports import render_console, write_html, write_junit, write_markdown
-    from agent_eval_kit.runner import RunOptions, compute_exit_code, run_suite_async
+    from llm_agent_eval_kit.baseline import Baseline
+    from llm_agent_eval_kit.loader import load_suite
+    from llm_agent_eval_kit.reports import render_console, write_html, write_junit, write_markdown
+    from llm_agent_eval_kit.runner import RunOptions, compute_exit_code, run_suite_async
 
     if fail_on == "regressions" and baseline_path is None:
         raise click.UsageError("--fail-on regressions needs --baseline")
@@ -259,8 +259,8 @@ def report(
     results: Path, html_path: Path | None, junit_path: Path | None, md_path: Path | None
 ) -> None:
     """Render reports from a saved results.json (prints to the terminal by default)."""
-    from agent_eval_kit.reports import render_console, write_html, write_junit, write_markdown
-    from agent_eval_kit.results import RunResult
+    from llm_agent_eval_kit.reports import render_console, write_html, write_junit, write_markdown
+    from llm_agent_eval_kit.results import RunResult
 
     result = _load_results(results, RunResult)
     if html_path:
@@ -283,7 +283,7 @@ def _load_results(path: Path, model: Any) -> Any:
         return model.load(path)
     except (ValidationError, ValueError) as exc:
         raise click.ClickException(
-            f"{path} is not a valid agent-eval results file: {exc}"
+            f"{path} is not a valid llm-agent-eval results file: {exc}"
         ) from None
 
 
@@ -307,8 +307,8 @@ def baseline() -> None:
 @_handle_errors
 def baseline_save(results: Path, output: Path) -> None:
     """Turn a results.json into a baseline file."""
-    from agent_eval_kit.baseline import Baseline
-    from agent_eval_kit.results import RunResult
+    from llm_agent_eval_kit.baseline import Baseline
+    from llm_agent_eval_kit.results import RunResult
 
     result = _load_results(results, RunResult)
     Baseline.from_result(result).save(output)
@@ -325,9 +325,9 @@ def baseline_compare(
     results: Path, baseline_file: Path, max_regression: float, max_case_drop: float
 ) -> None:
     """Compare a results.json with a baseline. Exits 1 on regression."""
-    from agent_eval_kit.baseline import Baseline, compare
-    from agent_eval_kit.reports.console import comparison_lines
-    from agent_eval_kit.results import RunResult
+    from llm_agent_eval_kit.baseline import Baseline, compare
+    from llm_agent_eval_kit.reports.console import comparison_lines
+    from llm_agent_eval_kit.results import RunResult
 
     result = _load_results(results, RunResult)
     comparison = compare(

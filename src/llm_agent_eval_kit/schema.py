@@ -200,7 +200,10 @@ class Case(StrictModel):
         """
         if not isinstance(value, list):
             return value
-        from agent_eval_kit.assertions.registry import UnknownAssertionTypeError, default_registry
+        from llm_agent_eval_kit.assertions.registry import (
+            UnknownAssertionTypeError,
+            default_registry,
+        )
 
         built: list[Any] = []
         for item in value:

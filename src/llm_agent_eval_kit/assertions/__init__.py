@@ -1,7 +1,7 @@
 """Assertion registry and built-in checks."""
 
-from agent_eval_kit.assertions import deterministic as _deterministic  # registers built-ins
-from agent_eval_kit.assertions.registry import (
+from llm_agent_eval_kit.assertions import deterministic as _deterministic  # registers built-ins
+from llm_agent_eval_kit.assertions.registry import (
     AssertionContext,
     AssertionRegistry,
     AssertionSpec,

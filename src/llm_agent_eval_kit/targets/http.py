@@ -10,9 +10,9 @@ from urllib.parse import urlsplit, urlunsplit
 
 import httpx
 
-from agent_eval_kit.redact import redact, register_secret
-from agent_eval_kit.schema import HttpTargetConfig
-from agent_eval_kit.targets.base import TargetResult, to_text
+from llm_agent_eval_kit.redact import redact, register_secret
+from llm_agent_eval_kit.schema import HttpTargetConfig
+from llm_agent_eval_kit.targets.base import TargetResult, to_text
 
 _PLACEHOLDER = "{{input}}"
 _SENSITIVE_HEADER_HINTS = ("auth", "key", "token", "secret", "cookie", "session", "password")

@@ -6,7 +6,7 @@ import re
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
-from agent_eval_kit.results import RunResult
+from llm_agent_eval_kit.results import RunResult
 
 # XML 1.0 forbids most control characters; ElementTree does not strip them.
 _INVALID_XML = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\ufffe\uffff]")
@@ -20,7 +20,7 @@ def render_junit(result: RunResult) -> str:
     s = result.summary
     suites = ET.Element(
         "testsuites",
-        name="agent-eval",
+        name="llm-agent-eval",
         tests=str(s.total),
         failures=str(s.failed),
         errors=str(s.errors),

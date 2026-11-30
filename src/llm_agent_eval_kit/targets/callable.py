@@ -10,11 +10,11 @@ from collections.abc import Callable, Sequence
 from pathlib import Path
 from typing import Any
 
-from agent_eval_kit.errors import ConfigError
-from agent_eval_kit.loader import ensure_import_paths
-from agent_eval_kit.redact import redact
-from agent_eval_kit.schema import CallableTargetConfig
-from agent_eval_kit.targets.base import TargetResult, to_text
+from llm_agent_eval_kit.errors import ConfigError
+from llm_agent_eval_kit.loader import ensure_import_paths
+from llm_agent_eval_kit.redact import redact
+from llm_agent_eval_kit.schema import CallableTargetConfig
+from llm_agent_eval_kit.targets.base import TargetResult, to_text
 
 
 def resolve_ref(ref: str, search_paths: Sequence[Path] = ()) -> Callable[..., Any]:

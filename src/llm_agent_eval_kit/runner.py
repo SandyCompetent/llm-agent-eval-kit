@@ -15,22 +15,22 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Literal
 
-from agent_eval_kit import __version__
-from agent_eval_kit.assertions import AssertionContext, default_registry
-from agent_eval_kit.assertions.registry import normalise_check_result
-from agent_eval_kit.baseline import (
+from llm_agent_eval_kit import __version__
+from llm_agent_eval_kit.assertions import AssertionContext, default_registry
+from llm_agent_eval_kit.assertions.registry import normalise_check_result
+from llm_agent_eval_kit.baseline import (
     DEFAULT_MAX_CASE_DROP,
     DEFAULT_MAX_REGRESSION,
     Baseline,
     compare,
 )
-from agent_eval_kit.budget import BudgetGuard
-from agent_eval_kit.cache import DEFAULT_CACHE_PATH, CacheMode, JudgeCache, cache_key
-from agent_eval_kit.errors import ConfigError, JudgeError
-from agent_eval_kit.judges import Judge, JudgeRequest, JudgeVerdict, create_judge
-from agent_eval_kit.loader import LoadedSuite, load_suite
-from agent_eval_kit.redact import redact
-from agent_eval_kit.results import (
+from llm_agent_eval_kit.budget import BudgetGuard
+from llm_agent_eval_kit.cache import DEFAULT_CACHE_PATH, CacheMode, JudgeCache, cache_key
+from llm_agent_eval_kit.errors import ConfigError, JudgeError
+from llm_agent_eval_kit.judges import Judge, JudgeRequest, JudgeVerdict, create_judge
+from llm_agent_eval_kit.loader import LoadedSuite, load_suite
+from llm_agent_eval_kit.redact import redact
+from llm_agent_eval_kit.results import (
     AssertionOutcome,
     CaseResult,
     CaseStatus,
@@ -39,8 +39,8 @@ from agent_eval_kit.results import (
     RunSummary,
     stable_hash,
 )
-from agent_eval_kit.schema import AssertionConfig, Case, JudgeConfig, LlmRubricAssertion, Suite
-from agent_eval_kit.targets import Target, TargetResult, create_target
+from llm_agent_eval_kit.schema import AssertionConfig, Case, JudgeConfig, LlmRubricAssertion, Suite
+from llm_agent_eval_kit.targets import Target, TargetResult, create_target
 
 FailOn = Literal["failures", "regressions", "both"]
 

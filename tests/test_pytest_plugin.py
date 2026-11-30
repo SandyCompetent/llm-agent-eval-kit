@@ -61,11 +61,13 @@ def test_cases_become_items(project: pytest.Pytester) -> None:
 def test_select_by_id_and_tag(project: pytest.Pytester) -> None:
     project.runpytest("-k", "refund").assert_outcomes(passed=1, deselected=1)
     project.runpytest("-k", "fallback").assert_outcomes(failed=1, deselected=1)
-    project.runpytest("-m", "agent_eval", "-k", "policy").assert_outcomes(passed=1, deselected=1)
+    project.runpytest("-m", "llm_agent_eval", "-k", "policy").assert_outcomes(
+        passed=1, deselected=1
+    )
 
 
 def test_judge_override_option(project: pytest.Pytester) -> None:
-    result = project.runpytest("--agent-eval-judge", "mock/fail", "-k", "refund")
+    result = project.runpytest("--llm-agent-eval-judge", "mock/fail", "-k", "refund")
     result.assert_outcomes(failed=1, deselected=1)
     result.stdout.fnmatch_lines(["*llm_rubric: judge 0.00 < 0.70*"])
 
@@ -87,15 +89,15 @@ def test_runtime_config_error_is_reported(project: pytest.Pytester) -> None:
     )
     result = project.runpytest("eval_nojudge.yaml", "-k", "refund")
     result.assert_outcomes(failed=1, deselected=1)
-    result.stdout.fnmatch_lines(["*agent-eval: cases refund use llm_rubric but no judge*"])
+    result.stdout.fnmatch_lines(["*llm-agent-eval: cases refund use llm_rubric but no judge*"])
 
 
-def test_agent_eval_fixture(project: pytest.Pytester) -> None:
+def test_llm_agent_eval_fixture(project: pytest.Pytester) -> None:
     project.makepyfile(
         test_api=textwrap.dedent(
             """
-            def test_suite_via_fixture(agent_eval):
-                result = agent_eval("eval_support.yaml", case_ids=["refund"])
+            def test_suite_via_fixture(llm_agent_eval):
+                result = llm_agent_eval("eval_support.yaml", case_ids=["refund"])
                 assert result.summary.passed == 1
                 assert result.cases[0].assertions[1].details["model"] == "mock"
             """
@@ -105,4 +107,4 @@ def test_agent_eval_fixture(project: pytest.Pytester) -> None:
 
 
 def test_plugin_can_be_disabled(project: pytest.Pytester) -> None:
-    project.runpytest("-p", "no:agent_eval_kit").assert_outcomes()
+    project.runpytest("-p", "no:llm_agent_eval_kit").assert_outcomes()

@@ -7,11 +7,17 @@ from typing import Any
 
 import pytest
 
-from agent_eval_kit.errors import ConfigError
-from agent_eval_kit.judges.base import JudgeRequest, JudgeVerdict, normalise
-from agent_eval_kit.loader import load_suite
-from agent_eval_kit.runner import ExitCode, RunOptions, SuiteRunner, compute_exit_code, run_suite
-from agent_eval_kit.targets.base import TargetResult
+from llm_agent_eval_kit.errors import ConfigError
+from llm_agent_eval_kit.judges.base import JudgeRequest, JudgeVerdict, normalise
+from llm_agent_eval_kit.loader import load_suite
+from llm_agent_eval_kit.runner import (
+    ExitCode,
+    RunOptions,
+    SuiteRunner,
+    compute_exit_code,
+    run_suite,
+)
+from llm_agent_eval_kit.targets.base import TargetResult
 
 SUITE = """
 suite: runner-demo
@@ -254,8 +260,8 @@ def test_buggy_custom_assertion_is_contained(
 ) -> None:
     (tmp_path / "buggy_checks.py").write_text(
         "from typing import Literal\n"
-        "from agent_eval_kit import register_assertion\n"
-        "from agent_eval_kit.schema import AssertionConfig\n"
+        "from llm_agent_eval_kit import register_assertion\n"
+        "from llm_agent_eval_kit.schema import AssertionConfig\n"
         "class Buggy(AssertionConfig):\n"
         "    type: Literal['buggy']\n"
         "@register_assertion('buggy', Buggy)\n"
@@ -278,7 +284,7 @@ def test_buggy_custom_assertion_is_contained(
 
 
 def test_suite_hash_ignores_headers_and_judge(write_suite: Callable[..., Path]) -> None:
-    from agent_eval_kit.runner import suite_hash
+    from llm_agent_eval_kit.runner import suite_hash
 
     base = """
     suite: h

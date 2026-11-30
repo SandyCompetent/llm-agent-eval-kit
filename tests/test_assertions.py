@@ -4,16 +4,16 @@ from typing import Any, Literal
 
 import pytest
 
-from agent_eval_kit.assertions import (
+from llm_agent_eval_kit.assertions import (
     AssertionContext,
     AssertionRegistry,
     UnknownAssertionTypeError,
     default_registry,
     register_assertion,
 )
-from agent_eval_kit.assertions.registry import normalise_check_result
-from agent_eval_kit.results import AssertionOutcome
-from agent_eval_kit.schema import AssertionConfig, Case
+from llm_agent_eval_kit.assertions.registry import normalise_check_result
+from llm_agent_eval_kit.results import AssertionOutcome
+from llm_agent_eval_kit.schema import AssertionConfig, Case
 
 
 def run_check(

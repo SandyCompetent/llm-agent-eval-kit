@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from agent_eval_kit.judges.base import (
+from llm_agent_eval_kit.judges.base import (
     PROMPT_VERSION,
     Judge,
     JudgeRequest,
@@ -10,8 +10,8 @@ from agent_eval_kit.judges.base import (
     build_messages,
     parse_verdict,
 )
-from agent_eval_kit.judges.mock import MockJudge
-from agent_eval_kit.schema import JudgeConfig
+from llm_agent_eval_kit.judges.mock import MockJudge
+from llm_agent_eval_kit.schema import JudgeConfig
 
 
 def is_mock_model(model: str) -> bool:
@@ -26,7 +26,7 @@ def create_judge(config: JudgeConfig, *, offline: bool = False) -> Judge:
     """
     if is_mock_model(config.model):
         return MockJudge(config.model)
-    from agent_eval_kit.judges.litellm_judge import LiteLLMJudge
+    from llm_agent_eval_kit.judges.litellm_judge import LiteLLMJudge
 
     return LiteLLMJudge(config, require_credentials=not offline)
 

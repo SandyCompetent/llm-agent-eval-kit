@@ -7,9 +7,9 @@ from datetime import datetime, timezone
 import pytest
 from rich.console import Console
 
-from agent_eval_kit.baseline import Baseline, compare
-from agent_eval_kit.reports import render_console, render_html, render_junit, render_markdown
-from agent_eval_kit.results import (
+from llm_agent_eval_kit.baseline import Baseline, compare
+from llm_agent_eval_kit.reports import render_console, render_html, render_junit, render_markdown
+from llm_agent_eval_kit.results import (
     AssertionOutcome,
     CaseResult,
     JudgeSummary,

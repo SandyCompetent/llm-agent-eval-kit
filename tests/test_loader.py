@@ -5,8 +5,8 @@ from pathlib import Path
 
 import pytest
 
-from agent_eval_kit.loader import SuiteLoadError, load_suite, load_suite_from_dict
-from agent_eval_kit.schema import ContainsAssertion, HttpTargetConfig, LlmRubricAssertion
+from llm_agent_eval_kit.loader import SuiteLoadError, load_suite, load_suite_from_dict
+from llm_agent_eval_kit.schema import ContainsAssertion, HttpTargetConfig, LlmRubricAssertion
 
 VALID = """
 suite: demo
@@ -205,8 +205,8 @@ def test_plugins_register_custom_assertions(
 ) -> None:
     (tmp_path / "my_checks.py").write_text(
         "from typing import Literal\n"
-        "from agent_eval_kit import register_assertion\n"
-        "from agent_eval_kit.schema import AssertionConfig\n"
+        "from llm_agent_eval_kit import register_assertion\n"
+        "from llm_agent_eval_kit.schema import AssertionConfig\n"
         "class Shouty(AssertionConfig):\n"
         "    type: Literal['shouty']\n"
         "@register_assertion('shouty', Shouty)\n"
