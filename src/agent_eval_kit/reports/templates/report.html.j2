@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'">
+<meta name="generator" content="agent-eval-kit {{ result.tool_version }}">
+<title>agent-eval · {{ result.suite }}</title>
+<style>
+  :root { --pass:#1a7f37; --fail:#cf222e; --err:#9a6700; --muted:#57606a; --line:#d0d7de; --bg:#f6f8fa; }
+  * { box-sizing: border-box; }
+  body { font: 15px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; color:#1f2328; margin:0; padding:24px; max-width:1100px; margin-inline:auto; }
+  h1 { font-size:22px; margin:0 0 4px; }
+  h2 { font-size:17px; margin:28px 0 8px; }
+  .muted { color:var(--muted); }
+  .cards { display:flex; flex-wrap:wrap; gap:12px; margin:16px 0; }
+  .card { border:1px solid var(--line); border-radius:8px; padding:10px 14px; min-width:120px; background:var(--bg); }
+  .card b { display:block; font-size:20px; }
+  .badge { display:inline-block; padding:1px 8px; border-radius:999px; font-size:12px; font-weight:600; color:#fff; }
+  .passed { background:var(--pass); } .failed { background:var(--fail); } .error, .skipped { background:var(--err); }
+  .skipped { background:var(--muted); }
+  table { border-collapse:collapse; width:100%; }
+  th, td { text-align:left; padding:6px 8px; border-bottom:1px solid var(--line); vertical-align:top; }
+  th { font-size:13px; color:var(--muted); font-weight:600; }
+  details { border:1px solid var(--line); border-radius:8px; margin:8px 0; background:#fff; }
+  details[open] { background:var(--bg); }
+  summary { cursor:pointer; padding:8px 12px; display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
+  summary .id { font-weight:600; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+  .body { padding:0 12px 12px; }
+  pre { white-space:pre-wrap; word-break:break-word; background:#fff; border:1px solid var(--line); border-radius:6px; padding:8px; margin:4px 0 10px; font-size:13px; max-height:320px; overflow:auto; }
+  .regressed { color:var(--fail); font-weight:600; } .ok { color:var(--pass); font-weight:600; }
+  ul.warnings li { color:var(--err); }
+  footer { margin-top:32px; font-size:12px; }
+</style>
+</head>
+<body>
+<h1>agent-eval · {{ result.suite }}</h1>
+<div class="muted">
+  {{ result.started_at.strftime("%Y-%m-%d %H:%M:%S UTC") }} · {{ "%.1f"|format(result.duration_s) }}s
+  {% if result.suite_path %} · {{ result.suite_path }}{% endif %}
+  {% if result.judge %} · judge {{ result.judge.model }} ({{ result.judge.prompt_version }}){% endif %}
+</div>
+
+<div class="cards">
+  <div class="card"><span class="muted">passed</span><b>{{ s.passed }}/{{ s.total }}</b></div>
+  <div class="card"><span class="muted">failed</span><b>{{ s.failed }}</b></div>
+  <div class="card"><span class="muted">errors</span><b>{{ s.errors }}</b></div>
+  <div class="card"><span class="muted">mean score</span><b>{{ "%.2f"|format(s.mean_score) }}</b></div>
+  {% if result.judge %}
+  <div class="card"><span class="muted">judge calls (live / cached)</span><b>{{ s.judge_calls }} / {{ s.judge_cache_hits }}</b></div>
+  {% if s.est_cost_usd is not none %}<div class="card"><span class="muted">est. cost</span><b>${{ "%.4f"|format(s.est_cost_usd) }}</b></div>{% endif %}
+  {% endif %}
+</div>
+
+{% if s.budget_exhausted or s.unjudged_cases or result.warnings %}
+<ul class="warnings">
+  {% if s.budget_exhausted %}<li>Budget exhausted: {{ s.budget_reason }}</li>{% endif %}
+  {% if s.unjudged_cases %}<li>Not judged: {{ s.unjudged_cases|join(", ") }}</li>{% endif %}
+  {% for w in result.warnings %}<li>{{ w }}</li>{% endfor %}
+</ul>
+{% endif %}
+
+{% if c %}
+<h2>Baseline comparison</h2>
+<p class="{{ 'regressed' if c.regressed else 'ok' }}">{{ "Regression detected" if c.regressed else "No regression" }}</p>
+<p class="muted">Mean score {{ "%.2f"|format(c.mean_score_baseline) }} → {{ "%.2f"|format(c.mean_score_current) }} ({{ "%+.2f"|format(c.mean_delta) }}), tolerance {{ "%.2f"|format(c.max_regression) }} on the mean and {{ "%.2f"|format(c.max_case_drop) }} per case{% if c.baseline_path %} · {{ c.baseline_path }}{% endif %}</p>
+{% set rows = [("Newly failing", c.newly_failing), ("Score drops", c.score_drops), ("Newly passing", c.newly_passing)] %}
+{% if c.newly_failing or c.score_drops or c.newly_passing %}
+<table>
+  <tr><th>change</th><th>case</th><th>baseline</th><th>current</th><th>delta</th></tr>
+  {% for label, items in rows %}{% for d in items %}
+  <tr><td>{{ label }}</td><td>{{ d.id }}</td><td>{{ "%.2f"|format(d.baseline_score) }} ({{ d.baseline_status }})</td><td>{{ "%.2f"|format(d.current_score) }} ({{ d.current_status }})</td><td>{{ "%+.2f"|format(d.delta) }}</td></tr>
+  {% endfor %}{% endfor %}
+</table>
+{% endif %}
+{% if c.added %}<p class="muted">New cases: {{ c.added|join(", ") }}</p>{% endif %}
+{% if c.removed %}<p class="muted">Missing cases: {{ c.removed|join(", ") }}</p>{% endif %}
+{% if c.warnings %}<ul class="warnings">{% for w in c.warnings %}<li>{{ w }}</li>{% endfor %}</ul>{% endif %}
+{% endif %}
+
+<h2>Cases</h2>
+{% for case in result.cases %}
+<details{% if case.status != "passed" %} open{% endif %}>
+  <summary>
+    <span class="badge {{ case.status }}">{{ case.status|upper }}</span>
+    <span class="id">{{ case.id }}</span>
+    <span class="muted">score {{ "%.2f"|format(case.score) }}{% if case.latency_ms is not none %} · {{ "%.0f"|format(case.latency_ms) }} ms{% endif %}{% if case.tags %} · {{ case.tags|join(", ") }}{% endif %}</span>
+  </summary>
+  <div class="body">
+    <strong>Input</strong>
+    <pre>{{ case.input if case.input is string else (case.input|tojson(indent=2)) }}</pre>
+    {% if case.expected %}<strong>Reference</strong><pre>{{ case.expected }}</pre>{% endif %}
+    {% if case.error %}<strong>Target error</strong><pre>{{ case.error }}</pre>{% endif %}
+    {% if case.output is not none %}<strong>Output</strong><pre>{{ case.output }}</pre>{% endif %}
+    <table>
+      <tr><th>assertion</th><th>status</th><th>score</th><th>reason</th></tr>
+      {% for a in case.assertions %}
+      <tr>
+        <td>{{ a.type }}</td>
+        <td><span class="badge {{ a.status }}">{{ a.status }}</span></td>
+        <td>{{ "%.2f"|format(a.score) if a.score is not none else "-" }}</td>
+        <td>{{ a.reason }}{% if a.details.get("model") %}<br><span class="muted">{{ a.details["model"] }} · raw {{ a.details.get("raw_score") }}/5{% if a.details.get("cached") %} · cached{% endif %}</span>{% endif %}</td>
+      </tr>
+      {% endfor %}
+    </table>
+  </div>
+</details>
+{% endfor %}
+
+<footer class="muted">Generated by agent-eval-kit {{ result.tool_version }}. Judge scores come from a language model and can vary between runs and model versions.</footer>
+</body>
+</html>

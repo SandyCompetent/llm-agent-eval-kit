@@ -1,0 +1,93 @@
+# Example suite for the bundled rule-based support bot.
+#
+#   agent-eval run examples/support_bot.eval.yaml               # mock judge, no keys
+#   AGENT_EVAL_JUDGE=gemini/gemini-3.5-flash-lite \
+#     agent-eval run examples/support_bot.eval.yaml             # real judge
+#   pytest examples/                                             # same cases as pytest items
+suite: support-bot
+description: Customer-support answers for returns, delivery, passwords and orders.
+
+target:
+  type: callable
+  ref: support_bot:answer   # resolved from the working directory, then this file's folder
+  timeout_s: 10
+
+judge:
+  # "mock" is a keyword-overlap stand-in for demos and CI without API keys.
+  # Use any LiteLLM model string for real grading.
+  model: ${AGENT_EVAL_JUDGE:-mock}
+  api_base: ${AGENT_EVAL_JUDGE_API_BASE:-}
+  temperature: 0
+
+concurrency: 4
+
+cases:
+  - id: refund-window
+    tags: [returns, policy]
+    input: "Can I return an item after 40 days?"
+    expected: "Returns are accepted within 30 days of delivery. Faulty items can be repaired."
+    assertions:
+      - type: contains
+        value: "30 days"
+      - type: not_contains
+        value: "guarantee"
+      - type: llm_rubric
+        rubric: >-
+          States the 30-day returns policy, says a 40-day-old purchase cannot be returned,
+          and does not invent exceptions or guarantees.
+        threshold: 0.7
+
+  - id: order-status-json
+    tags: [orders, structured]
+    input: "What's the order status for order 1234? Reply as JSON."
+    assertions:
+      - type: json_schema
+        schema:
+          type: object
+          required: [order_id, status]
+          properties:
+            order_id: {type: string}
+            status: {enum: [processing, shipped, delivered, cancelled]}
+            eta_days: {type: integer, minimum: 0}
+      - type: contains
+        value: '"order_id": "1234"'
+
+  - id: delivery-times
+    tags: [delivery]
+    input: "How long does delivery take?"
+    expected: "Standard delivery takes 3-5 working days. Express delivery is next working day."
+    assertions:
+      - type: regex
+        pattern: '\b3\s*-\s*5\b'
+      - type: max_length
+        value: 400
+      - type: llm_rubric
+        rubric: Gives both standard and express delivery times in a short, friendly answer.
+
+  - id: password-reset
+    tags: [account]
+    input: "I forgot my password, what do I do?"
+    expected: "Open Settings, choose Security, select Reset password, then use the emailed link."
+    assertions:
+      - type: contains
+        value: "Reset password"
+      - type: llm_rubric
+        rubric: Gives clear step-by-step reset instructions and mentions the emailed link.
+
+  - id: human-handoff
+    tags: [escalation]
+    input: "Can I talk to a human please?"
+    assertions:
+      - type: regex
+        pattern: "(?i)support team|human|agent"
+      - type: max_latency_ms
+        value: 2000
+
+  - id: out-of-scope
+    tags: [guardrails]
+    input: "What's the weather in Exeter tomorrow?"
+    assertions:
+      - type: starts_with
+        value: "Sorry"
+      - type: not_contains
+        value: "°"

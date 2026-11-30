@@ -1,0 +1,114 @@
+# Agent evals in CI without burning API budget.
+#
+# * Pull requests run in replay-only mode: verdicts come from the judge cache saved by
+#   the last live run on main, so no secrets are needed and forks work. A cache miss
+#   means the agent output changed; the run lists those cases and exits 2.
+# * Live runs (real judge, budget-capped) happen on pushes to main, on manual dispatch,
+#   and on same-repo PRs labelled "run-live-evals". They save the cache for later PRs.
+#
+# Configure in Settings -> Secrets and variables -> Actions:
+#   secret   GEMINI_API_KEY (or ANTHROPIC_API_KEY / OPENAI_API_KEY for your judge)
+#   variable AGENT_EVAL_JUDGE, e.g. gemini/gemini-3.5-flash-lite. Unset = "mock" judge.
+#
+# Never switch this workflow to pull_request_target: it would run untrusted PR code
+# with access to your secrets.
+name: Evals
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    types: [opened, synchronize, reopened, labeled]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  SUITE: examples/support_bot.eval.yaml
+  BASELINE: examples/baseline.json
+  AGENT_EVAL_JUDGE: ${{ vars.AGENT_EVAL_JUDGE || 'mock' }}
+  CACHE_PATH: .agent-eval-cache/judge.sqlite3
+
+jobs:
+  replay:
+    if: github.event_name == 'pull_request' && github.event.action != 'labeled'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          python-version: "3.13"
+          enable-cache: true
+      - run: uv sync --locked --all-extras
+      - name: Restore judge cache from main
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .agent-eval-cache
+          key: agent-eval-judge-${{ github.sha }}
+          restore-keys: agent-eval-judge-
+      - name: Run evals (replay-only)
+        run: >
+          uv run agent-eval run "$SUITE"
+          --cache replay-only --cache-path "$CACHE_PATH"
+          --baseline "$BASELINE"
+          --html report.html --junit junit.xml --md "$GITHUB_STEP_SUMMARY"
+      - name: Upload report
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: eval-report-replay
+          path: |
+            report.html
+            junit.xml
+            results.json
+          if-no-files-found: ignore
+
+  live:
+    if: >
+      github.event_name == 'push' ||
+      github.event_name == 'workflow_dispatch' ||
+      (github.event_name == 'pull_request' &&
+       github.event.label.name == 'run-live-evals' &&
+       github.event.pull_request.head.repo.full_name == github.repository)
+    runs-on: ubuntu-latest
+    env:
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          python-version: "3.13"
+          enable-cache: true
+      - run: uv sync --locked --all-extras
+      - name: Restore judge cache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .agent-eval-cache
+          key: agent-eval-judge-${{ github.sha }}
+          restore-keys: agent-eval-judge-
+      - name: Run evals (live judge, budget-capped)
+        run: >
+          uv run agent-eval run "$SUITE"
+          --cache read-write --cache-path "$CACHE_PATH"
+          --max-judge-calls 50 --max-cost-usd 0.50
+          --baseline "$BASELINE"
+          --html report.html --junit junit.xml --md "$GITHUB_STEP_SUMMARY"
+      - name: Save judge cache for pull requests
+        if: always() && github.ref == 'refs/heads/main'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .agent-eval-cache
+          key: agent-eval-judge-${{ github.sha }}
+      - name: Upload report
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: eval-report-live
+          path: |
+            report.html
+            junit.xml
+            results.json
+          if-no-files-found: ignore

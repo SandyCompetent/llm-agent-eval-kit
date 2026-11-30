@@ -1,0 +1,108 @@
+[build-system]
+requires = ["hatchling==1.33.0"]
+build-backend = "hatchling.build"
+
+[project]
+name = "agent-eval-kit"
+dynamic = ["version"]
+description = "Regression-test LLM agents with YAML cases, deterministic assertions and any-model LLM judges. CLI and pytest plugin."
+readme = "README.md"
+requires-python = ">=3.10"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Sandeep Malviya" }]
+keywords = ["llm", "evaluation", "agents", "llm-as-judge", "pytest", "regression-testing", "ci"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Framework :: Pytest",
+    "Intended Audience :: Developers",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+    "Topic :: Software Development :: Testing",
+    "Typing :: Typed",
+]
+# Runtime dependencies use a tested lower bound and a major-version ceiling so the
+# package can be installed next to other libraries. Exact versions for development
+# and CI are pinned in uv.lock.
+dependencies = [
+    "click>=8.5.1,<9",
+    "httpx>=0.29.0,<1",
+    "jinja2>=3.1.6,<4",
+    "jsonschema>=4.26.0,<5",
+    "pydantic>=2.14.4,<3",
+    "pyyaml>=6.0.4,<7",
+    "rich>=15.0.0,<16",
+]
+
+[project.optional-dependencies]
+# LiteLLM is pinned exactly: it is large, moves fast and sits on the network path.
+litellm = ["litellm==1.111.1"]
+
+[project.urls]
+Homepage = "https://github.com/SandyCompetent/agent-eval-kit"
+Issues = "https://github.com/SandyCompetent/agent-eval-kit/issues"
+Changelog = "https://github.com/SandyCompetent/agent-eval-kit/blob/main/CHANGELOG.md"
+
+[project.scripts]
+agent-eval = "agent_eval_kit.cli:main"
+
+[project.entry-points.pytest11]
+agent_eval_kit = "agent_eval_kit.pytest_plugin"
+
+[dependency-groups]
+dev = [
+    "mypy==2.4.1",
+    "pytest==9.2.0",
+    "ruff==0.17.6",
+    "twine==7.0.0",
+    "types-jsonschema==4.26.0.20261006",
+    "types-PyYAML==6.0.12.20261122",
+]
+
+[tool.hatch.version]
+path = "src/agent_eval_kit/__init__.py"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/agent_eval_kit"]
+
+[tool.hatch.build.targets.sdist]
+include = ["src", "tests", "examples", "docs", "README.md", "CHANGELOG.md", "LICENSE"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = ["-ra", "--strict-markers", "-m", "not live"]
+markers = ["live: calls a real judge model; needs API keys or a reachable Ollama server"]
+filterwarnings = [
+    "error::pytest.PytestUnraisableExceptionWarning",
+    # Emitted by LiteLLM's own models on import; not actionable here.
+    "ignore:.*using the `ReadOnly` qualifier.*:UserWarning",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP", "B", "SIM", "C4", "PT"]
+
+[tool.ruff.lint.per-file-ignores]
+# Names imported under TYPE_CHECKING are re-exported lazily through __getattr__.
+"src/agent_eval_kit/__init__.py" = ["F401"]
+
+[tool.mypy]
+python_version = "3.10"
+files = ["src"]
+strict = true
+warn_unreachable = true
+
+[[tool.mypy.overrides]]
+module = ["litellm", "litellm.*"]
+ignore_missing_imports = true

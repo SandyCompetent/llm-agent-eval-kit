@@ -1,0 +1,31 @@
+# HTTP target example. Start the server first: python examples/http_server.py
+# (Named without ".eval.yaml" so `pytest examples/` does not need the server.)
+suite: support-bot-http
+
+target:
+  type: http
+  url: ${AGENT_URL:-http://127.0.0.1:8765/chat}
+  headers:
+    # Values are masked in logs and reports. Prefer env vars for real credentials.
+    Authorization: "Bearer ${AGENT_TOKEN:-local-demo-token}"
+  body:
+    message: "{{input}}"
+    channel: eval
+  output_path: reply.text
+  timeout_s: 10
+  retries: 2
+
+cases:
+  - id: refund-window
+    input: "Can I return an item after 40 days?"
+    assertions:
+      - type: contains
+        value: "30 days"
+      - type: max_latency_ms
+        value: 1000
+
+  - id: password-reset
+    input: "I forgot my password"
+    assertions:
+      - type: contains
+        value: "Reset password"

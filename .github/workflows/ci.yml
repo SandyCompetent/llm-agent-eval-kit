@@ -1,0 +1,88 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          python-version: "3.13"
+          enable-cache: true
+      - run: uv sync --locked --all-extras
+      - run: uv run ruff check .
+      - run: uv run ruff format --check .
+      - run: uv run mypy
+
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.10", "3.11", "3.12", "3.13", "3.14"]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          python-version: ${{ matrix.python-version }}
+          enable-cache: true
+      - run: uv sync --locked --all-extras
+      - run: uv run pytest
+
+  test-core-only:
+    # The package must work without the optional LiteLLM dependency.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          python-version: "3.10"
+          enable-cache: true
+      - run: uv sync --locked
+      - run: uv run pytest
+
+  quickstart:
+    # Runs the README quickstart from a built wheel in a clean environment.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          python-version: "3.13"
+      - name: Build and check the distribution
+        run: |
+          uv build
+          uvx --from twine==7.0.0 twine check --strict dist/*
+      - name: Install the wheel into a fresh venv
+        run: |
+          uv venv /tmp/quickstart
+          uv pip install --python /tmp/quickstart/bin/python dist/*.whl
+          echo "/tmp/quickstart/bin" >> "$GITHUB_PATH"
+      - name: Quickstart passes against the baseline
+        run: |
+          agent-eval validate examples/support_bot.eval.yaml
+          agent-eval run examples/support_bot.eval.yaml --baseline examples/baseline.json --html report.html
+      - name: A regressed agent fails the run
+        env:
+          SUPPORT_BOT_VARIANT: regressed
+        run: |
+          set +e
+          agent-eval run examples/support_bot.eval.yaml --baseline examples/baseline.json -q
+          code=$?
+          set -e
+          if [ "$code" -ne 1 ]; then
+            echo "expected exit code 1 for the regressed agent, got $code"
+            exit 1
+          fi

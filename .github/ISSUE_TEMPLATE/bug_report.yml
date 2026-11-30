@@ -1,0 +1,26 @@
+name: Bug report
+description: Something does not work as documented
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: Please remove API keys, tokens and private data from anything you paste.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: Include the command you ran and the output or error.
+    validations:
+      required: true
+  - type: textarea
+    id: suite
+    attributes:
+      label: Minimal suite YAML
+      render: yaml
+  - type: input
+    id: versions
+    attributes:
+      label: Versions
+      description: Output of `agent-eval --version`, `python --version`, and the judge model string
+    validations:
+      required: true
