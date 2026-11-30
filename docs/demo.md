@@ -32,8 +32,7 @@ agent-eval run examples/support_bot.eval.yaml --baseline examples/baseline.json 
 
 ## After recording
 
-1. Replace the `<!-- Demo GIF goes here -->` comment in `README.md` with
-   `![agent-eval demo](docs/demo.gif)`.
+1. Commit the new `docs/demo.gif`. The README already embeds it.
 2. Keep the GIF under about 5 MB so it loads quickly on GitHub and LinkedIn.
 3. For a real-judge screenshot, run once with `--judge gemini/gemini-3.5-flash-lite`, then show
    the second, fully cached run ("judge calls: 0 (all cached)").

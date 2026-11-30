@@ -15,7 +15,7 @@ assertions and an LLM judge of your choice, and fail CI when quality drops again
 - **Regression gating.** Compare against a saved baseline and see exactly which cases got worse.
 - **Fits your workflow.** CLI, pytest plugin, Python API, and HTML, JUnit and Markdown reports.
 
-<!-- Demo GIF goes here once recorded: see docs/demo.md -->
+![agent-eval demo: a passing run, a regression that fails CI, then green again](docs/demo.gif)
 
 ```text
 $ SUPPORT_BOT_VARIANT=regressed agent-eval run examples/support_bot.eval.yaml --baseline examples/baseline.json -q
@@ -155,14 +155,17 @@ All of these are good tools. Pick by the job:
 
 | | agent-eval-kit | [promptfoo](https://www.promptfoo.dev/docs/intro/) | [DeepEval](https://deepeval.com/docs/getting-started) | [Inspect](https://inspect.aisi.org.uk/) |
 | --- | --- | --- | --- | --- |
-| Primary language | Python | Node.js CLI, language-agnostic configs | Python (also TypeScript) | Python |
-| Test definition | YAML | YAML | Python test cases | Python tasks |
-| Runs from | CLI, pytest plugin, Python API | CLI, library, CI | pytest-based CLI (`deepeval test run`) | CLI (`inspect eval`), VS Code extension |
-| Strength | Small, CI-first regression gating | Prompt and model comparison, red teaming | Large metric library, tracing | Research-grade evals, sandboxed agents, 200+ benchmarks |
+| Runtime | Python 3.10+ | Node.js 22.22+ (npm, npx or Homebrew) | Python, plus a TypeScript package | Python |
+| Tests defined in | YAML | YAML, also CSV or Google Sheets | Python test cases | Python tasks (dataset, solver, scorer) |
+| Runs from | CLI, pytest plugin, Python API | CLI, Node library, CI | pytest-based `deepeval test run` | `inspect eval` CLI, Python API, VS Code extension |
+| Grading | Deterministic checks plus one rubric judge | Many assertion types, including model-graded `llm-rubric` | 50+ metrics, mostly LLM-as-judge, including agent trajectory metrics | Text and model-graded scorers |
+| Best at | Gating CI on regressions against a saved baseline, cheaply | Side-by-side prompt and model comparison, red teaming | Broad metric coverage, tracing, multi-turn and agent trajectories | Research-grade evals, sandboxed agents, 200+ ready-made benchmarks |
 
 agent-eval-kit stays small on purpose. It answers one question: did this change make my agent
-worse, and how much did it cost to find out? For broad benchmarks or red teaming, use the
-others. The comparison reflects each project's public docs as of November 2026.
+worse, and how much did it cost to find out? v0.1 grades final answers only. It does not do
+multi-turn conversations, tool-call trajectories, red teaming or side-by-side model matrices,
+so use one of the others for those. This comparison reflects each project's public docs as of
+30 November 2026.
 
 ## Limits
 
